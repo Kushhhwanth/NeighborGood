@@ -5,6 +5,12 @@ import helmet from "helmet";
 
 import connectDB from "./config/db.js";
 
+app.get("/healthz", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+  });
+});
+
 // Routes
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
@@ -30,8 +36,16 @@ connectDB();
 const app = express();
 
 // Security
-app.use(helmet({contentSecurityPolicy: false,}));
-app.use(cors());
+app.use(helmet({ contentSecurityPolicy: false, }));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      process.env.CLIENT_URL,
+    ],
+    credentials: true,
+  })
+);
 
 // Rate limiting
 app.use(globalLimiter);
